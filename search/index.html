@@ -7,7 +7,7 @@
 <a href=/categories/linux/>Linux</a>
 <a href=/categories/freebsd/>FreeBSD</a>
 <a href=/categories/docker/>Docker</a></nav></div></header><main><section class=search-page><header class=archive-header><p>搜索</p><h1>站内搜索</h1><span>输入关键词，搜索文章标题与正文。</span></header><form class=search-page-form action=/search/ method=get id=search-form><input id=search-input name=q type=search placeholder="搜索 Router、Linux、Docker..." autocomplete=off autofocus>
-<button type=submit>搜索</button></form><p class=search-status id=search-status>请输入关键词开始搜索。</p><div class="search-results card-feed" id=search-results></div></section><script type=module>
+<button type=submit>搜索</button></form><p class=search-status id=search-status>请输入关键词开始搜索。</p><div class="search-results card-feed" id=search-results></div></section><script src=/js/minisearch.min.js></script><script type=module>
     const form = document.getElementById("search-form");
     const input = document.getElementById("search-input");
     const status = document.getElementById("search-status");
@@ -16,31 +16,129 @@
     const initialQuery = (params.get("q") || "").trim();
     input.value = initialQuery;
 
-    let pagefind = null;
+    
+    
+    
+    const TOKEN_RUN = /[A-Za-z0-9]+|[㐀-䶿一-鿿豈-﫿぀-ヿ]+/g;
+    function tokenize(text) {
+      const tokens = [];
+      const runs = String(text).match(TOKEN_RUN) || [];
+      for (const run of runs) {
+        if (/^[A-Za-z0-9]+$/.test(run)) {
+          tokens.push(run);
+        } else if (run.length === 1) {
+          tokens.push(run);
+        } else {
+          for (let i = 0; i < run.length - 1; i++) {
+            tokens.push(run.slice(i, i + 2));
+          }
+        }
+      }
+      return tokens;
+    }
+    function processTerm(term) {
+      return term.toLowerCase();
+    }
+
+    let miniSearch = null;
+    let docsById = null;
     let loadFailed = false;
 
     async function ensureLoaded() {
-      if (pagefind || loadFailed) {
+      if (miniSearch || loadFailed) {
         return;
       }
       try {
-        pagefind = await import("/pagefind/pagefind.js");
-        await pagefind.init();
+        const res = await fetch("/search-index.json");
+        if (!res.ok) {
+          throw new Error("search index fetch failed");
+        }
+        const docs = await res.json();
+        docsById = new Map(docs.map(function (d) { return [d.id, d]; }));
+        miniSearch = new MiniSearch({
+          fields: ["title", "tags", "description", "category", "content"],
+          storeFields: ["title", "url", "category", "date", "image"],
+          tokenize: tokenize,
+          processTerm: processTerm,
+          searchOptions: {
+            boost: { title: 10, tags: 6, description: 5, category: 3, content: 1 },
+            prefix: true,
+            fuzzy: 0.2,
+            tokenize: tokenize,
+            processTerm: processTerm
+          }
+        });
+        miniSearch.addAll(docs);
       } catch (error) {
         loadFailed = true;
       }
     }
 
-    function buildCard(data) {
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeRegExp(text) {
+      return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    
+    function buildExcerpt(doc, terms, query) {
+      const content = (doc && doc.content) || "";
+      if (!content) {
+        return "";
+      }
+      const lower = content.toLowerCase();
+      let hit = -1;
+      let hitLen = 0;
+      for (const term of terms) {
+        const idx = lower.indexOf(term.toLowerCase());
+        if (idx >= 0 && (hit < 0 || idx < hit)) {
+          hit = idx;
+          hitLen = term.length;
+        }
+      }
+      let start = 0;
+      let end = Math.min(content.length, 140);
+      if (hit >= 0) {
+        start = Math.max(0, hit - 40);
+        end = Math.min(content.length, hit + hitLen + 100);
+      }
+      let text = content.slice(start, end);
+      if (start > 0) {
+        text = "…" + text;
+      }
+      if (end < content.length) {
+        text = text + "…";
+      }
+      let html = escapeHtml(text);
+      const highlight = (query ? [query] : []).concat(terms);
+      const sorted = highlight.slice().sort(function (a, b) { return b.length - a.length; });
+      for (const term of sorted) {
+        if (!term) {
+          continue;
+        }
+        const pattern = new RegExp("(" + escapeRegExp(escapeHtml(term)) + ")", "gi");
+        html = html.replace(pattern, "<mark>$1</mark>");
+      }
+      return html;
+    }
+
+    function buildCard(result, query) {
+      const doc = docsById ? docsById.get(result.id) : null;
       const card = document.createElement("article");
       card.className = "post-card";
 
       const thumb = document.createElement("a");
       thumb.className = "post-thumb";
-      thumb.href = data.url;
-      thumb.setAttribute("aria-label", data.meta.title || "");
+      thumb.href = result.url;
+      thumb.setAttribute("aria-label", result.title || "");
       const img = document.createElement("img");
-      img.src = data.meta.image || "/images/computer-tutorial-hero.png";
+      img.src = result.image || "/images/computer-tutorial-hero.png";
       img.alt = "";
       thumb.appendChild(img);
       card.appendChild(thumb);
@@ -50,27 +148,28 @@
 
       const heading = document.createElement("h2");
       const link = document.createElement("a");
-      link.href = data.url;
-      link.textContent = data.meta.title || data.url;
+      link.href = result.url;
+      link.textContent = result.title || result.url;
       heading.appendChild(link);
       body.appendChild(heading);
 
       const meta = document.createElement("div");
       meta.className = "post-meta";
       const category = document.createElement("span");
-      category.textContent = data.meta.category || "文章";
+      category.textContent = result.category || "文章";
       meta.appendChild(category);
-      if (data.meta.date) {
+      if (result.date) {
         const time = document.createElement("time");
-        time.textContent = data.meta.date;
+        time.textContent = result.date;
         meta.appendChild(time);
       }
       body.appendChild(meta);
 
-      if (data.excerpt) {
+      const excerptHtml = buildExcerpt(doc, result.terms || [], query);
+      if (excerptHtml) {
         const excerpt = document.createElement("p");
         excerpt.className = "search-excerpt";
-        excerpt.innerHTML = data.excerpt;
+        excerpt.innerHTML = excerptHtml;
         body.appendChild(excerpt);
       }
 
@@ -92,41 +191,21 @@
       if (token !== runToken) {
         return;
       }
-      if (loadFailed || !pagefind) {
+      if (loadFailed || !miniSearch) {
         status.textContent = "搜索索引加载失败，请稍后刷新重试。";
         return;
       }
-      const search = await pagefind.search(query);
-      if (token !== runToken) {
-        return;
-      }
-      if (!search.results.length) {
+      const found = miniSearch.search(query);
+      if (!found.length) {
         status.textContent = "没有找到与“" + query + "”相关的文章。";
         return;
       }
-      status.textContent = "找到 " + search.results.length + " 篇与“" + query + "”相关的文章。";
-      const all = search.results.slice(0, 50);
-      const FIRST_BATCH = 12;
-      const firstData = await Promise.all(all.slice(0, FIRST_BATCH).map(function (r) { return r.data(); }));
-      if (token !== runToken) {
-        return;
-      }
+      status.textContent = "找到 " + found.length + " 篇与“" + query + "”相关的文章。";
       const fragment = document.createDocumentFragment();
-      for (const data of firstData) {
-        fragment.appendChild(buildCard(data));
+      for (const result of found.slice(0, 50)) {
+        fragment.appendChild(buildCard(result, query));
       }
       results.appendChild(fragment);
-      if (all.length > FIRST_BATCH) {
-        const restData = await Promise.all(all.slice(FIRST_BATCH).map(function (r) { return r.data(); }));
-        if (token !== runToken) {
-          return;
-        }
-        const rest = document.createDocumentFragment();
-        for (const data of restData) {
-          rest.appendChild(buildCard(data));
-        }
-        results.appendChild(rest);
-      }
     }
 
     let debounce = null;
