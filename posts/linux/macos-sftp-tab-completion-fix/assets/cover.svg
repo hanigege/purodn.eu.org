@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">macOS sftp Tab completion fix cover</title>
-  <desc id="desc">Cover for a guide fixing sftp Tab completion on macOS: the built-in /usr/bin/sftp inserts a tab character, while the Homebrew OpenSSH sftp completes remote paths.</desc>
+  <title id="title">tsftp Tab completion fix cover</title>
+  <desc id="desc">Cover for a guide fixing Tab completion after tsftp login: tssh as the sftp transport writes trzsz magic bytes into the SFTP stream; the fix is a plain sftp alias plus a clean SFTP-only host entry without RequestTTY or RemoteCommand.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f172a"/>
@@ -17,20 +17,17 @@
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <path d="M0 500 C160 420 300 530 470 450 C640 370 800 390 950 455 C1050 498 1130 460 1200 415 L1200 630 L0 630 Z" fill="#2dd4bf" opacity="0.14"/>
-  <text x="70" y="105" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="44" font-weight="700" fill="#f8fafc">macOS 上 sftp 按 Tab 不能补全？</text>
-  <text x="70" y="160" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="27" fill="#99f6e4">系统自带 sftp 缺补全支持 · 换 Homebrew 版 OpenSSH 解决</text>
+  <text x="70" y="105" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="44" font-weight="700" fill="#f8fafc">tsftp 登录后按 Tab 不能补全？</text>
+  <text x="70" y="160" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="27" fill="#99f6e4">病根是 tssh 当了 sftp 的传输层 · 改回纯 sftp + 干净主机别名</text>
   <g filter="url(#shadow)">
     <rect x="70" y="205" width="1060" height="330" rx="18" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
   </g>
   <circle cx="105" cy="245" r="10" fill="#f87171"/>
   <circle cx="140" cy="245" r="10" fill="#fbbf24"/>
   <circle cx="175" cy="245" r="10" fill="#34d399"/>
-  <text x="215" y="254" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#94a3b8">iTerm2 — sftp</text>
-  <text x="105" y="320" font-family="ui-monospace,Menlo,monospace" font-size="27" fill="#e2e8f0">sftp&gt; cd /va</text>
-  <rect x="330" y="292" width="86" height="38" rx="8" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
-  <text x="344" y="320" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="700" fill="#fbbf24">Tab</text>
-  <text x="440" y="320" font-family="ui-monospace,Menlo,monospace" font-size="27" fill="#64748b">→ 光标跳走 ✗</text>
-  <text x="105" y="385" font-family="ui-monospace,Menlo,monospace" font-size="24" fill="#94a3b8">$ brew install openssh</text>
-  <text x="105" y="435" font-family="ui-monospace,Menlo,monospace" font-size="24" fill="#94a3b8">$ which sftp → /opt/homebrew/bin/sftp</text>
-  <text x="105" y="490" font-family="ui-monospace,Menlo,monospace" font-size="27" fill="#5eead4">sftp&gt; cd /va + Tab → /var/log ✓</text>
+  <text x="215" y="254" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#94a3b8">iTerm2 — tsftp</text>
+  <text x="105" y="320" font-family="ui-monospace,Menlo,monospace" font-size="25" fill="#e2e8f0">alias tsftp='sftp -S tssh' → trzs 污染协议流 ✗</text>
+  <text x="105" y="385" font-family="ui-monospace,Menlo,monospace" font-size="25" fill="#94a3b8">alias tsftp='sftp' + Host myvps-sftp（无 TTY / tmux）</text>
+  <text x="105" y="450" font-family="ui-monospace,Menlo,monospace" font-size="25" fill="#5eead4">sftp&gt; cd /va + Tab → /var/log ✓</text>
+  <text x="105" y="500" font-family="ui-monospace,Menlo,monospace" font-size="21" fill="#64748b">Received message too long 1953659507 = 0x74727a73 = "trzs"</text>
 </svg>
