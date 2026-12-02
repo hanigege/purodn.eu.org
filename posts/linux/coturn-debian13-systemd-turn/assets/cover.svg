@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">coturn TURN server on Debian 13 cover</title>
+  <desc id="desc">Cover for a coturn deployment guide: native systemd install and Docker install, ports 3478 and 443, UDP relay range, Caddy certificate sync.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="0.5" stop-color="#123536"/>
+      <stop offset="1" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#dcfce7" stop-opacity="0.92"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M0 476 C152 392 270 512 430 430 C602 342 760 360 910 430 C1038 490 1124 448 1200 396 L1200 630 L0 630 Z" fill="#22c55e" opacity="0.16"/>
+  <path d="M0 168 C140 92 286 148 430 84 C622 0 762 124 936 72 C1032 44 1112 42 1200 62 L1200 0 L0 0 Z" fill="#60a5fa" opacity="0.14"/>
+  <g opacity="0.25" stroke="#d1fae5" stroke-width="3" fill="none">
+    <path d="M180 430 C320 300 430 520 560 400 C690 280 800 505 950 380"/>
+    <circle cx="180" cy="430" r="8" fill="#d1fae5"/>
+    <circle cx="560" cy="400" r="8" fill="#d1fae5"/>
+    <circle cx="950" cy="380" r="8" fill="#d1fae5"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="90" y="120" width="1020" height="390" rx="28" fill="url(#panel)"/>
+  </g>
+  <text x="130" y="215" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="600" fill="#0f766e">Debian 13 · TURN / STUN</text>
+  <text x="130" y="300" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="64" font-weight="800" fill="#111827">coturn 服务器部署</text>
+  <text x="130" y="368" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="600" fill="#334155">原生安装 与 Docker 两种方式</text>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="700">
+    <rect x="130" y="408" width="180" height="52" rx="26" fill="#0f766e"/>
+    <text x="220" y="443" fill="#ffffff" text-anchor="middle">3478</text>
+    <rect x="330" y="408" width="150" height="52" rx="26" fill="#2563eb"/>
+    <text x="405" y="443" fill="#ffffff" text-anchor="middle">443 TLS</text>
+    <rect x="500" y="408" width="300" height="52" rx="26" fill="#7c3aed"/>
+    <text x="650" y="443" fill="#ffffff" text-anchor="middle">UDP 50000-50600</text>
+    <rect x="820" y="408" width="250" height="52" rx="26" fill="#b45309"/>
+    <text x="945" y="443" fill="#ffffff" text-anchor="middle">Caddy 证书同步</text>
+  </g>
+</svg>

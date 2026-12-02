@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Caddy password protected download server cover</title>
+  <desc id="desc">Cover for a Caddy download server guide: Docker Compose, HTTP basic auth, directory browsing, automatic HTTPS on port 8443.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="0.5" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#e0f2fe" stop-opacity="0.92"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M0 500 C180 420 320 520 520 440 C720 360 880 430 1200 380 L1200 630 L0 630 Z" fill="#38bdf8" opacity="0.15"/>
+  <path d="M0 140 C200 60 420 150 640 80 C840 20 1020 60 1200 40 L1200 0 L0 0 Z" fill="#22c55e" opacity="0.12"/>
+  <g filter="url(#shadow)">
+    <rect x="90" y="120" width="1020" height="390" rx="28" fill="url(#panel)"/>
+  </g>
+  <text x="130" y="215" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="600" fill="#0369a1">Docker Compose · 自动 HTTPS</text>
+  <text x="130" y="300" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="64" font-weight="800" fill="#111827">Caddy 带密码下载站</text>
+  <text x="130" y="368" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="600" fill="#334155">目录浏览 + 基础认证 + 证书自动续期</text>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="700">
+    <rect x="130" y="408" width="210" height="52" rx="26" fill="#0369a1"/>
+    <text x="235" y="443" fill="#ffffff" text-anchor="middle">:8443</text>
+    <rect x="360" y="408" width="240" height="52" rx="26" fill="#0f766e"/>
+    <text x="480" y="443" fill="#ffffff" text-anchor="middle">basicauth</text>
+    <rect x="620" y="408" width="260" height="52" rx="26" fill="#7c3aed"/>
+    <text x="750" y="443" fill="#ffffff" text-anchor="middle">file_server</text>
+    <rect x="900" y="408" width="170" height="52" rx="26" fill="#b45309"/>
+    <text x="985" y="443" fill="#ffffff" text-anchor="middle">401 拦截</text>
+  </g>
+</svg>
