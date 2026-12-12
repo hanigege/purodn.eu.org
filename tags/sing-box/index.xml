@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Sing-Box on Jay's Blog</title><link>https://purodn.eu.org/tags/sing-box/</link><description>Recent content in Sing-Box on Jay's Blog</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Wed, 11 Nov 2026 16:08:00 +0800</lastBuildDate><atom:link href="https://purodn.eu.org/tags/sing-box/index.xml" rel="self" type="application/rss+xml"/><item><title>二级 RouterOS IPv6 完整配置：RA/SLAAC、DHCPv6-PD 与防火墙</title><link>https://purodn.eu.org/posts/routeros/routeros-downstream-ipv6-nat66-singbox/</link><pubDate>Wed, 11 Nov 2026 11:00:00 +0800</pubDate><guid>https://purodn.eu.org/posts/routeros/routeros-downstream-ipv6-nat66-singbox/</guid><description>本文按步骤介绍二级 RouterOS 的 IPv6 配置，分成两种上游条件：
+上游只发布 RA/SLAAC，没有委派前缀：二级 ROS 从 WAN 的 RA 获取 IPv6 地址和默认路由；LAN 使用 ULA + NAT66，适合出站访问 IPv6 网站。 上游支持 DHCPv6-PD：二级 ROS 从 WAN/PPPoE 获取委派前缀，将其中一个 /64 配给 LAN 并通过 RA 通告。LAN 设备各自通过 SLAAC 获得公网可路由的 GUA，出站不需要 NAT66。 RA 告诉路由器上游网关和本链路前缀；DHCPv6-PD 才会把可路由前缀委派给下游。若希望 LAN 设备各有公网 IPv6，必须由运营商或上游路由器向二级 ROS 委派前缀，或静态路由一段独立前缀；不能把 WAN 上同一段 /64 直接复制到 LAN。
+执行前将 ether1、bridge1、pppoe-out1 替换为实际接口名。先确认上游提供 RA、DHCPv6-PD，还是两者都有，再选择对应章节。
+1. 网络结构与替换项# 本文沿用当前环境的 LAN 地址规划。示例接口名 ether1、bridge1 必须替换成你的实际 WAN、LAN 接口名；不要把命令原样套到接口名不同的 ROS 上。
+设备 / 接口 示例配置 说明 上游 ROS 的下游口 接入下游 WAN 的二层网段 在该接口上发布上游 IPv6 RA 二级 ROS WAN ether1 从上游 RA 学到 IPv6 地址/默认路由 二级 ROS LAN bridge1，IPv4 网关 10.</description></item><item><title>FreeBSD 手动安装 Go 最新版</title><link>https://purodn.eu.org/posts/freebsd/freebsd-install-go-latest/</link><pubDate>Mon, 12 May 2025 09:12:59 +0800</pubDate><guid>https://purodn.eu.org/posts/freebsd/freebsd-install-go-latest/</guid><description>在 FreeBSD 上安装 Go，最直接的方式是从 Go 官方下载页获取 FreeBSD 对应的二进制压缩包，然后解压到指定目录。
+本文以 go1.26.0.freebsd-amd64.tar.gz 为示例。后续 Go 版本更新时，请先到 Go 官方下载页 确认 FreeBSD 对应的最新包名，通常只需要把命令里的版本号替换成新版本即可。
+root 用户安装到默认路径# 如果希望 Go 对系统所有用户可用，可以用 root 权限安装到 /usr/local/go。
+复制fetch https://golang.org/dl/go1.26.0.freebsd-amd64.tar.gz tar -C /usr/local -xzf go1.26.0.freebsd-amd64.tar.gz 默认解压后，Go 会位于：
+复制/usr/local/go 然后把 Go 加入环境变量：
+复制export PATH=$PATH:/usr/local/go/bin 如果希望长期生效，可以把上面这一行写入当前用户的 ~/.profile：
+复制printf &amp;#39;\nexport PATH=$PATH:/usr/local/go/bin\n&amp;#39; &amp;gt;&amp;gt; ~/.profile 写入后，让变量在当前终端立即生效：
+复制. ~/.profile go version root 用户安装到自定义路径# 如果你更喜欢把手动安装的软件统一放到 /usr/local/opt/ 下面，可以这样操作：
+复制mkdir -p /usr/local/opt/ fetch -o /usr/local/opt/go1.26.0.freebsd-amd64.tar.gz https://golang.org/dl/go1.26.0.freebsd-amd64.tar.gz cd /usr/local/opt/ tar -C /usr/local/opt/ -xzf go1.</description></item></channel></rss>

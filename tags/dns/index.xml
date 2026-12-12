@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>DNS on Jay's Blog</title><link>https://purodn.eu.org/tags/dns/</link><description>Recent content in DNS on Jay's Blog</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Sun, 21 Jun 2026 06:20:00 +0800</lastBuildDate><atom:link href="https://purodn.eu.org/tags/dns/index.xml" rel="self" type="application/rss+xml"/><item><title>SMbox RouterOS 配置教程</title><link>https://purodn.eu.org/posts/routeros/smbox-routeros-config/</link><pubDate>Sun, 21 Jun 2026 06:20:00 +0800</pubDate><guid>https://purodn.eu.org/posts/routeros/smbox-routeros-config/</guid><description>10.0.0.2 是 SMbox 的 IP。
+如果配置了 IPv6，在 IPv6 -&amp;gt; ND -&amp;gt; bridge 取消勾选 Advertise DNS。
+配置思路：两步缺一不可
+SMbox 的分流需要 DNS 和 路由 两步配合才能生效。
+第一步 DNS 分流：把需要代理的域名解析成 FakeIP（198.18.0.0/15 段）。 第二步路由分流：把 FakeIP 网段、以及 Telegram 等纯 IP 连接的流量引导到 SMbox。 DNS 只决定哪些域名被解析成 FakeIP，真正把流量送进 SMbox 靠的是路由规则。只配 DNS 不配路由，设备能解析出 FakeIP 却无法上网。下面第一步的两种 DNS 模式只是二选一，但第二步路由分流无论选哪种 DNS 都必须配置。
+第一步：DNS 分流（两种模式二选一）# 下面两种模式效果一致，根据自己情况二选一即可。
+方式一（推荐）：LAN DHCP 下发 SMbox 的 IP# LAN DHCP 下发 SMbox 的 IP 作为 DNS，所有设备的 DNS 请求直接交给 SMbox DNS，再由 SMbox 内部的“DNS 分流模式 + 例外设备”控制哪些设备走代理。</description></item><item><title>Docker 容器 DNS 变更后仍保留旧 nameserver 的排障记录</title><link>https://purodn.eu.org/posts/docker/docker-container-dns-stale-after-host-dns-change/</link><pubDate>Tue, 02 Jun 2026 09:32:21 +0800</pubDate><guid>https://purodn.eu.org/posts/docker/docker-container-dns-stale-after-host-dns-change/</guid><description>这篇记录一个很容易踩的 Docker DNS 坑：宿主机 DNS 已经从旧地址切到新地址，但已经存在的 Docker 容器里仍然保留旧的 nameserver，或者 Docker internal DNS 仍然使用旧的上游 DNS，导致容器内域名解析失败。
+这类问题经常表现为：宿主机上 curl、nslookup 都正常，但容器内服务突然访问不了域名、WebHook 失败、推送通知失效、服务健康检查异常，或者 docker pull 走旧代理失败。
+现象# 一次 DNS / 网关迁移后，宿主机 /etc/resolv.conf 已经改为新的 DNS：
+复制nameserver 192.0.2.12 宿主机解析和访问业务域名都正常：
+复制nslookup notify.example.com curl -kfsS --connect-timeout 5 -m 10 https://notify.example.com/v1/health 健康接口返回正常：
+复制{&amp;#34;healthy&amp;#34;:true} 但某些 Docker 容器里的业务仍然异常。进一步检查发现，容器内 DNS 还是旧地址。
+普通容器或 network_mode: host 容器里可能直接看到旧 DNS：
+复制nameserver 192.0.2.6 容器内解析失败：
+复制;; connection timed out; no servers could be reached bridge 网络容器里通常看到的是 Docker 内置 DNS：</description></item></channel></rss>

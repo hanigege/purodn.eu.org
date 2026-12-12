@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Syncthing three node backup chain cover</title>
+  <desc id="desc">Cover for a three-machine backup chain guide: business server uploads via restricted SSH key to a relay server, then Syncthing one-way syncs to a home backup machine.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="0.5" stop-color="#312e81"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#ede9fe" stop-opacity="0.92"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M0 490 C200 410 380 520 600 440 C820 360 980 450 1200 400 L1200 630 L0 630 Z" fill="#818cf8" opacity="0.16"/>
+  <g stroke="#c4b5fd" stroke-width="4" fill="none" opacity="0.5">
+    <path d="M250 120 L600 90 L950 120" stroke-dasharray="10 12"/>
+    <circle cx="250" cy="120" r="10" fill="#c4b5fd"/>
+    <circle cx="600" cy="90" r="10" fill="#c4b5fd"/>
+    <circle cx="950" cy="120" r="10" fill="#c4b5fd"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="90" y="150" width="1020" height="360" rx="28" fill="url(#panel)"/>
+  </g>
+  <text x="130" y="240" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="600" fill="#6d28d9">Syncthing · SSH · 单向同步</text>
+  <text x="130" y="325" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="64" font-weight="800" fill="#111827">三机备份链全流程</text>
+  <text x="130" y="390" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" font-weight="600" fill="#334155">业务机打包上传 → 中转机 → 内网备份机</text>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="700">
+    <rect x="130" y="425" width="230" height="52" rx="26" fill="#6d28d9"/>
+    <text x="245" y="460" fill="#ffffff" text-anchor="middle">A 打包上传</text>
+    <rect x="385" y="425" width="230" height="52" rx="26" fill="#0f766e"/>
+    <text x="500" y="460" fill="#ffffff" text-anchor="middle">B 仅发送</text>
+    <rect x="640" y="425" width="230" height="52" rx="26" fill="#2563eb"/>
+    <text x="755" y="460" fill="#ffffff" text-anchor="middle">C 仅接收</text>
+    <rect x="895" y="425" width="175" height="52" rx="26" fill="#b45309"/>
+    <text x="982" y="460" fill="#ffffff" text-anchor="middle">:29029</text>
+  </g>
+</svg>
