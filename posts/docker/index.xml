@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Docker on Jay's Blog</title><link>https://purodn.eu.org/posts/docker/</link><description>Recent content in Docker on Jay's Blog</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Sat, 24 Oct 2026 10:20:30 +0800</lastBuildDate><atom:link href="https://purodn.eu.org/posts/docker/index.xml" rel="self" type="application/rss+xml"/><item><title>Alpine 3.24 生产级 Docker 部署：普通用户从安装到加固的完整流程</title><link>https://purodn.eu.org/posts/docker/alpine-docker-production-security-setup/</link><pubDate>Sat, 24 Oct 2026 10:20:30 +0800</pubDate><guid>https://purodn.eu.org/posts/docker/alpine-docker-production-security-setup/</guid><description>给普通用户开通 Docker 这件事，网上的教程九成是 Debian/Ubuntu 的，直接照抄到 Alpine 上会连第一步都过不去——Alpine 没有 systemctl、没有 usermod、没有 service，连 useradd 都是缺的。
+这篇把我在一台真实 Alpine 云主机上从零到验收的全过程整理成可复制的流程，每一步都写明：
+这条命令在 Alpine 上到底对应什么 哪些值最容易抄错 跑完怎么验证它真的生效了（不是&amp;quot;看起来配好了&amp;quot;） 失败时报错原文长什么样，对应什么原因 ⚠️ 先说结论：docker 组等于 root。这不是配置失误，是 Docker 的设计——能访问 /var/run/docker.sock 的人可以起一个挂载宿主根目录的容器，直接读写整台机器。所以&amp;quot;生产级&amp;quot;的重点不是让普通用户拿不到 root，而是只让可信账号进组 + 限制每个容器能干什么。
+一、开工前：摸清系统底数# 先确认这台机器到底是什么，别糊里糊涂开始装。
+复制cat /etc/os-release | head -3 uname -m nproc free -m | head -2 df -h / ls /sys/kernel/security/lsm 要看的四项：
+项目 怎么看 判断 发行版 /etc/os-release 的 ID + VERSION_ID 必须是 alpine，记下版本号（3.24 / 3.23 包名一样，3.19 以下可能不同） 架构 uname -m aarch64 = ARM 云主机，x86_64 = 常规。后面拉镜像默认会拉对架构，但自己写 --platform 时要注意 内存/CPU nproc、free -m 1 核 2G 的机器别计划跑一堆 Java 服务 安全模块 /sys/kernel/security/lsm Alpine 默认没有 AppArmor、没有 SELinux，只有 capability,landlock,yama。意味着容器隔离只能靠 seccomp + cap_drop + 不用 privileged 我这次的环境（后文所有报错和输出都来自这台机器）：</description></item><item><title>零基础保姆级教程：两大主流 Linux 系统一键安装 Docker</title><link>https://purodn.eu.org/posts/docker/docker-basic-install/</link><pubDate>Sun, 19 Jul 2026 08:01:57 +0800</pubDate><guid>https://purodn.eu.org/posts/docker/docker-basic-install/</guid><description>Docker 是目前最流行的容器化技术，可以让我们像安装手机 App 一样，在服务器上秒级部署各种好玩的软件（比如路由器管理面板、私人云盘等）。
+本教程将手把手带你在**主流 Linux（Debian/Ubuntu/CentOS 等）以及轻量级系统（Alpine Linux）**上完成 Docker 的安装。
+路线一：主流 Linux 系统一键安装（适用于 Debian / Ubuntu / CentOS 等）# 如果你的系统是常规的 Linux 发行版，Docker 官方提供了一个非常贴心的一键安装脚本，全自动配置，省时省力。
+第一步：登录系统# 使用 SSH 工具（如 Xshell、Putty 或 Termius）连接到你的服务器，确保切换到 root 用户。
+第二步：运行官方一键脚本# 在终端中复制并输入以下命令，然后按下回车：
+复制curl -fsSL get.docker.com -o get-docker.sh sh get-docker.sh 或者
+复制wget get.docker.com -O docker2.sh bash docker2.sh 或者直接通过管道一行搞定（脚本不落盘，下载即执行）：
+复制wget -qO- get.docker.com | bash 💡 大白话：上面这几种方式都是同一个意思——从 Docker 官网把&amp;quot;安装程序&amp;quot;拉到服务器上，然后让系统帮你装好。第一种是下载后本地执行，第三种是下载的同时直接用管道传给系统执行，不产生中间文件，更加简洁。
+第三步：验证安装# 安装完成后，新版的 docker 以及 docker compose 工具就已经全部就位了。输入以下命令检查是否成功：
+复制docker --version docker compose version 如果屏幕上输出了版本号，恭喜你，大功告成！你可以直接去部署你的容器了。</description></item><item><title>Docker 容器 DNS 变更后仍保留旧 nameserver 的排障记录</title><link>https://purodn.eu.org/posts/docker/docker-container-dns-stale-after-host-dns-change/</link><pubDate>Tue, 02 Jun 2026 09:32:21 +0800</pubDate><guid>https://purodn.eu.org/posts/docker/docker-container-dns-stale-after-host-dns-change/</guid><description>这篇记录一个很容易踩的 Docker DNS 坑：宿主机 DNS 已经从旧地址切到新地址，但已经存在的 Docker 容器里仍然保留旧的 nameserver，或者 Docker internal DNS 仍然使用旧的上游 DNS，导致容器内域名解析失败。
+这类问题经常表现为：宿主机上 curl、nslookup 都正常，但容器内服务突然访问不了域名、WebHook 失败、推送通知失效、服务健康检查异常，或者 docker pull 走旧代理失败。
+现象# 一次 DNS / 网关迁移后，宿主机 /etc/resolv.conf 已经改为新的 DNS：
+复制nameserver 192.0.2.12 宿主机解析和访问业务域名都正常：
+复制nslookup notify.example.com curl -kfsS --connect-timeout 5 -m 10 https://notify.example.com/v1/health 健康接口返回正常：
+复制{&amp;#34;healthy&amp;#34;:true} 但某些 Docker 容器里的业务仍然异常。进一步检查发现，容器内 DNS 还是旧地址。
+普通容器或 network_mode: host 容器里可能直接看到旧 DNS：
+复制nameserver 192.0.2.6 容器内解析失败：
+复制;; connection timed out; no servers could be reached bridge 网络容器里通常看到的是 Docker 内置 DNS：</description></item><item><title>Docker 安装、日志轮转与 IPv6 支持配置</title><link>https://purodn.eu.org/posts/docker/docker-install-log-rotation-ipv6/</link><pubDate>Fri, 29 May 2026 11:50:58 +0800</pubDate><guid>https://purodn.eu.org/posts/docker/docker-install-log-rotation-ipv6/</guid><description>这篇整理一套新服务器上安装 Docker 的基础流程，并把刚装好 Docker 后最容易忽略的日志轮转问题一起处理掉。
+核心建议很简单：
+新机器先把 Docker 和 Docker Compose 装好。 立刻给 Docker daemon 配一个全局日志轮转兜底，避免容器日志长期写爆硬盘。 Compose 文件里如果单独配置了 logging，以 Compose 的容器级配置为准，不会和 daemon 默认值冲突。 Docker IPv6 不建议第一次安装时顺手整段开启，只有明确需要容器直连 IPv6、容器对外提供 IPv6 服务，或某些应用必须在容器网络内使用 IPv6 时，再单独启用。 一、安装 Docker# 在 Ubuntu 或 Debian 上，最省事的方式是使用 Docker 官方安装脚本：
+复制sh &amp;lt;(curl -sSL https://get.docker.com) 安装后检查客户端和服务端版本：
+复制docker version 这里如果报错，如下： 如果有这行日志：
+Failed to resolve group 'docker'
+原因是系统中缺失 docker 用户组。docker.socket 在启动时需要将套接字文件（/var/run/docker.sock）的所属组修改为 docker，但因为你的系统里没有这个用户组，直接导致 chown 过程崩溃（退出码 status 216），连带拉跨了 Docker 服务。
+一键修复步骤 直接依次运行以下命令添加用户组并启动服务即可：
+复制# 1. 手动创建 docker 用户组 groupadd docker # 2.</description></item><item><title>Docker 命令大全：容器、镜像、网络、数据卷与 Compose 速查</title><link>https://purodn.eu.org/posts/docker/docker-command-cheatsheet/</link><pubDate>Wed, 13 May 2026 00:00:00 +0000</pubDate><guid>https://purodn.eu.org/posts/docker/docker-command-cheatsheet/</guid><description>本文整理 Docker 日常使用中最常见、最实用的一组命令，适合部署服务、排查问题、管理镜像、查看日志和维护数据卷时快速查询。
+命令中的 容器名、镜像名、网络名、数据卷名 可以替换成你的实际名称。涉及删除的命令建议先执行查看命令确认目标，避免误删正在使用的服务。
+一、Docker 基础信息# 查看 Docker 版本：
+复制docker version 查看 Docker 客户端和服务端信息：
+复制docker info 查看 Docker 占用空间：
+复制docker system df 查看 Docker 命令帮助：
+复制docker --help docker run --help 二、镜像管理# 搜索镜像：
+复制docker search nginx 拉取镜像：
+复制docker pull nginx:latest docker pull alpine:3.23 查看本地镜像：
+复制docker images docker image ls 查看镜像详细信息：
+复制docker image inspect nginx:latest 给镜像打标签：
+复制docker tag nginx:latest my-nginx:backup 删除一个明确指定的镜像：
+复制docker image rm my-nginx:backup 强制删除一个明确指定的镜像：
+复制docker image rm -f my-nginx:backup 导出镜像为 tar 文件：</description></item></channel></rss>
