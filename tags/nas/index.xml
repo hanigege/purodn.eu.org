@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>NAS on Jay's Blog</title><link>https://purodn.eu.org/tags/nas/</link><description>Recent content in NAS on Jay's Blog</description><generator>Hugo</generator><language>zh-cn</language><lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://purodn.eu.org/tags/nas/index.xml" rel="self" type="application/rss+xml"/><item><title>Debian 13 搭建 Samba 文件共享：免密码共享 + 账号共享 + 性能优化全套教程</title><link>https://purodn.eu.org/posts/linux/debian13-samba-file-sharing-guide/</link><pubDate>Sat, 19 Dec 2026 17:00:00 +0800</pubDate><guid>https://purodn.eu.org/posts/linux/debian13-samba-file-sharing-guide/</guid><description>家里有台闲置电脑或者小主机，想让它当文件服务器，Windows 和 Mac 都能直接打开文件夹拷文件，这就是 Samba 干的事。它实现的是 SMB 协议，Windows 的「共享文件夹」和 Mac Finder 连的都是这个协议，不用在每台电脑上装客户端。
 系统我选 Debian 13。理由很简单：自带 Samba 4.22，版本够新；apt 一条命令装好，systemd 管服务，开机自启不用操心；以后升级跟着系统走。FreeBSD 和 Alpine 也能跑 Samba，速度上没有本质差别，但对新手来说，Debian 的包和服务管理最省事。一步到位，就它了。
-照着这篇做完，你会得到两个共享：
-public：免密码，谁连上谁能读写。家里人互传文件、电视盒子读片子，用这个。 private：要账号密码，只有你注册过的用户能进。自己的重要文件放这个。 优化配置直接写进了配置文件里，不用事后再调。文末我会把每条优化是干什么的、速度到底卡在哪，一次说清。
-不想要免密码、只想用账号的，或者反过来只要免密码、不想注册用户的，也不用另找教程：先照正文装好，第七节有现成的改法，改两行就行。
-前提：一台装好 Debian 13 的机器，能用 root 登录或者有 sudo，在局域网里。下面的命令都在这台机器上敲。
+这篇的用法是这样：第一、二步所有人都要做（装软件、建目录）；第三步有六个场景，每个场景一份完整配置，你按自己的情况选一个，整段照抄，不用自己拼、不用改行；第四步注册用户，场景里说了需要的才做；第五步启动和连接。优化已经写进每份配置里了，文末把每条优化是干什么的、速度到底卡在哪，一次说清。
+六个场景先扫一眼，选好再往下走：
+场景一 双共享：免密码 public + 账号 private，最通用，拿不准选它 场景二 只要账号：没有免密码入口，所有人必须输账号密码 场景三 只要免密码：不要账号，连上就能读写删 场景四 免密码只读、注册用户可写：影音库形态，访客只能看，你用账号管理 场景五 能写不能删：归档形态，文件拷进来过宽限期就锁定 场景六 带回收站：能删，但删掉的进回收站能找回 前提：一台装好 Debian 13 的机器，能用 root 登录或者有 sudo，在局域网里。下面的命令都在这台机器上敲。
 第一步：安装 Samba# 这一步把 Samba 本体和两个帮手装上：smbclient 是命令行测试工具，wsdd 让 Windows 的「网络」里能自动发现这台服务器。整段照抄：
-复制apt update apt install -y samba smbclient wsdd smbd --version 最后一行会打印版本号，Debian 13 上是 4.22 开头。看到版本号，说明装好了。
-第二步：建共享目录# 这一步建两个文件夹，分别对应免密码共享和账号共享，并把权限一次设对。整段照抄：
-复制mkdir -p /srv/samba/public /srv/samba/private chmod 777 /srv/samba/public groupadd sambausers chgrp sambausers /srv/samba/private chmod 2770 /srv/samba/private 说一下这几行在干什么。public 给 777，谁都能读写，反正它就是免密码的。private 只给 sambausers 这个用户组读写，2770 里的 2 是让新建文件自动继承这个组，后面注册的用户都加进这个组，省得一个个改权限。</description></item></channel></rss>
+复制apt update apt install -y samba smbclient wsdd smbd --version 最后一行会打印版本号，Debian 13 上是 4.</description></item></channel></rss>
