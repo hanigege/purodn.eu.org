@@ -15,14 +15,13 @@ YOLO 模式（全自动模式） 就是用来解决这个问题的——它跳�
 如果你的 SSH 不是 22 端口，把最后一行里的 22 换成你实际的 SSH 端口：
 复制cat &amp;gt; /etc/pf.conf &amp;lt;&amp;lt;&amp;#39;EOF&amp;#39; set skip on lo0 set block-policy drop scrub in all fragment reassemble block in all pass out all keep state pass in quick inet proto icmp all icmp-type echoreq keep state pass in quick inet proto tcp from any to any port 22 keep state EOF 先检查语法：</description></item><item><title>FreeBSD专用版拉取GitHub公钥作为服务器SSH公钥的脚本</title><link>https://purodn.eu.org/posts/freebsd/freebsd-github-ssh-keys-authorized-script/</link><pubDate>Sun, 01 Mar 2026 00:00:00 +0800</pubDate><guid>https://purodn.eu.org/posts/freebsd/freebsd-github-ssh-keys-authorized-script/</guid><description>这篇记录 FreeBSD 专用的 SSH 公钥导入脚本。脚本可以从 GitHub 用户主页拉取公开 SSH key，写入服务器的 authorized_keys，并自动调整 sshd_config 里的关键认证参数。
 它的用途很直接：新服务器装好以后，不用手动复制公钥、不用逐项改 SSH 配置，运行脚本后选择导入 GitHub 公钥，再检查一次配置即可。
-使用前提醒# 这类脚本会修改 SSH 登录策略。执行前请先确认当前 SSH 连接稳定，并且不要立刻关闭当前终端窗口。
-更稳妥的做法是：脚本执行完成后，保持当前窗口不断开，再新开一个终端窗口测试登录。确认新窗口能正常用密钥登录以后，再退出旧连接。
-GitHub 公钥地址格式是：
-复制https://github.com/&amp;lt;你的GitHub用户名&amp;gt;.keys 如果还没有把自己的 SSH 公钥上传到 GitHub，需要先在 GitHub 账号设置里添加公钥。
-一个脚本，两种模式# root 版和普通用户版已经合并成一个脚本，运行时交互式选登录用户：
-复制fetch -o freebsd_user_ssh_harden.sh https://raw.githubusercontent.com/hanigege/scripts/main/freebsd_user_ssh_harden.sh &amp;amp;&amp;amp; sh freebsd_user_ssh_harden.sh 依次问四件事：配置哪个用户、GitHub 用户名、确认公钥指纹、SSH 端口（默认 10521，可改）。然后自动导入公钥、改端口、关密码登录、重启 sshd。
-两种模式区别只在 root 还能不能登：
-普通用户模式（推荐）：填普通用户名，PermitRootLogin no 彻底禁 root，AllowUsers 只允许该用户公钥登录。平时用普通用户登录，需要提权时再 su / doas / sudo。 root 模式：填 root，PermitRootLogin prohibit-password，root 只能用公钥登录。 root 运行可以给任意用户配置；普通用户运行需要 sudo（FreeBSD 默认不带 sudo，没有就用 root 或面板 VNC 登录运行）。新装 FreeBSD 默认禁止 root 走 SSH 登录，密码没错也登不进：这时普通用户能登录的话，跑脚本选菜单 2 就能开启 root 密码登录并保留普通用户登录，选 3 则是开启 root 并关闭普通用户登录，不用手敲命令改配置。root 密码登录建议只临时开启，配好公钥后选菜单 1 加固关掉。菜单 4 还能顺手装 tmux + Neovim 并写入配置（和 Linux 版同一份，tmux 前缀 Ctrl+a）。</description></item><item><title>拉取 GitHub 公钥做服务器 SSH 公钥并一键加固（Linux）</title><link>https://purodn.eu.org/posts/linux/github-ssh-keys-authorized-script/</link><pubDate>Sun, 01 Mar 2026 00:00:00 +0800</pubDate><guid>https://purodn.eu.org/posts/linux/github-ssh-keys-authorized-script/</guid><description>新服务器装好以后，不用手动复制公钥、不用逐项改 SSH 配置。脚本从 GitHub 拉取你的公开 SSH key 写入 authorized_keys，再把 sshd_config 一并收紧：改端口、关密码登录、只允许公钥登录。
+新装系统 root 登不进 SSH？先手动开启# FreeBSD 新装好以后，root 用 SSH 是登不进去的，密码输对了也不行。这不是密码错了，是系统默认禁止 root 走 SSH 登录，配置文件里那一行是关着的。先手动把它打开，登进去以后再用下面的一键脚本做公钥加固，把密码登录关掉。
+第一步，用服务商面板的 VNC 控制台（或者机器接的显示器键盘）以 root 登录。在控制台里 root 密码是能用的，被禁的只是 SSH 这一条路。
+第二步，改 SSH 的配置文件，路径是 /etc/ssh/sshd_config。要改的是 PermitRootLogin 这一行，默认长这样，前面有个 # 号表示没生效：
+复制#PermitRootLogin no 把它改成这样，去掉 # 号，值改成 yes：
+复制PermitRootLogin yes 不想开编辑器找行号，直接整段复制这一条命令执行，效果一样：
+复制sed -i &amp;#39;&amp;#39; &amp;#39;s/^#*PermitRootLogin.*/PermitRootLogin yes/&amp;#39; /etc/ssh/sshd_config 改完确认一下，输出应该是 PermitRootLogin yes：
+复制grep PermitRootLogin /etc/ssh/sshd_config 第三步，重启 SSH 服务让配置生效：</description></item><item><title>拉取 GitHub 公钥做服务器 SSH 公钥并一键加固（Linux）</title><link>https://purodn.eu.org/posts/linux/github-ssh-keys-authorized-script/</link><pubDate>Sun, 01 Mar 2026 00:00:00 +0800</pubDate><guid>https://purodn.eu.org/posts/linux/github-ssh-keys-authorized-script/</guid><description>新服务器装好以后，不用手动复制公钥、不用逐项改 SSH 配置。脚本从 GitHub 拉取你的公开 SSH key 写入 authorized_keys，再把 sshd_config 一并收紧：改端口、关密码登录、只允许公钥登录。
 前提：先把自己的 SSH 公钥上传到 GitHub，地址格式是 https://github.com/&amp;lt;你的GitHub用户名&amp;gt;.keys。
 普通用户登录（推荐）# 新系统常常不许 root 登录，只给普通用户（云厂商默认的 ubuntu、debian 等账号）。这种情况用普通用户加固脚本，登录后直接运行，不用先切 root：
 复制curl -fsSL https://raw.githubusercontent.com/hanigege/scripts/main/linux_user_ssh_harden.sh -o linux_user_ssh_harden.sh &amp;amp;&amp;amp; bash linux_user_ssh_harden.sh 交互式问三件事：GitHub 用户名、确认公钥指纹、SSH 端口（默认 10521，可改）。然后自动完成：
